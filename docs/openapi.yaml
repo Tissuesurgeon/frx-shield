@@ -1,0 +1,214 @@
+openapi: 3.0.3
+info:
+  title: FRX Shield API
+  version: 0.2.0
+  description: REST API for FRX Shield Sepolia Smart Account MVP — UserOperation interception, risk analysis, approve/kill
+
+servers:
+  - url: http://localhost:4000
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+
+  /wallet/connect:
+    post:
+      summary: Register MetaMask Smart Account and owner EOA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address, smartAccountAddress, chainId]
+              properties:
+                address:
+                  type: string
+                  description: Owner EOA address
+                smartAccountAddress:
+                  type: string
+                  description: MetaMask Smart Account address
+                chainId:
+                  type: integer
+                  example: 11155111
+                protectionEnabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Wallet profile
+        '400':
+          description: smartAccountAddress required
+
+  /wallet/delegate:
+    post:
+      summary: Persist ERC-7715 delegation grant metadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ownerEoaAddress, smartAccountAddress, delegationPolicy]
+              properties:
+                ownerEoaAddress:
+                  type: string
+                smartAccountAddress:
+                  type: string
+                delegationPolicy:
+                  type: object
+      responses:
+        '200':
+          description: Delegation recorded
+        '404':
+          description: Connect wallet first
+
+  /wallet/profile:
+    get:
+      summary: Get wallet profile
+      parameters:
+        - name: address
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Profile
+
+  /wallet/activity:
+    get:
+      summary: Security events and recent pending/executed transactions
+      parameters:
+        - name: address
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Activity feed
+
+  /telegram/link:
+    post:
+      summary: Link Telegram chat to wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [walletAddress, telegramUserId, telegramChatId]
+              properties:
+                walletAddress:
+                  type: string
+                telegramUserId:
+                  type: string
+                telegramChatId:
+                  type: string
+      responses:
+        '200':
+          description: Linked
+
+  /transaction/submit:
+    post:
+      summary: Submit signed UserOperation for hold and risk analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userOpHash
+                - smartAccountAddress
+                - ownerEoaAddress
+                - targetContract
+                - callData
+                - userOp
+              properties:
+                userOpHash:
+                  type: string
+                smartAccountAddress:
+                  type: string
+                ownerEoaAddress:
+                  type: string
+                targetContract:
+                  type: string
+                callData:
+                  type: string
+                userOp:
+                  type: object
+                tokenName:
+                  type: string
+      responses:
+        '200':
+          description: UserOp queued for analysis
+
+  /transactions/pending:
+    get:
+      summary: List pending UserOperations for smart account
+      parameters:
+        - name: address
+          in: query
+          required: true
+          schema:
+            type: string
+            description: Smart account address
+      responses:
+        '200':
+          description: Pending transaction list
+
+  /risk/{userOpHash}:
+    get:
+      summary: Get risk assessment for pending UserOperation
+      parameters:
+        - name: userOpHash
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Risk data
+
+  /transaction/approve:
+    post:
+      summary: Approve execution — release UserOp to Pimlico bundler
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userOpHash]
+              properties:
+                userOpHash:
+                  type: string
+                walletAddress:
+                  type: string
+      responses:
+        '200':
+          description: UserOp submitted to bundler
+
+  /transaction/kill:
+    post:
+      summary: Kill transaction — on-chain invalidate via 1Shot relayer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userOpHash]
+              properties:
+                userOpHash:
+                  type: string
+                walletAddress:
+                  type: string
+      responses:
+        '200':
+          description: Transaction invalidated

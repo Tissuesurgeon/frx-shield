@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS "held_transactions" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"tx_hash" varchar(66) NOT NULL,
+	"raw_tx" text NOT NULL,
+	"wallet_address" varchar(42) NOT NULL,
+	"to_address" varchar(42),
+	"call_data" text,
+	"value" varchar(78) DEFAULT '0',
+	"nonce" integer,
+	"status" varchar(32) DEFAULT 'held' NOT NULL,
+	"risk_score" integer DEFAULT 0 NOT NULL,
+	"threat_level" varchar(16) DEFAULT 'LOW' NOT NULL,
+	"findings" jsonb,
+	"ai_explanation" text,
+	"asset_impact" text,
+	"recommended_action" varchar(16),
+	"broadcast_tx_hash" varchar(66),
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL,
+	CONSTRAINT "held_transactions_tx_hash_unique" UNIQUE("tx_hash")
+);

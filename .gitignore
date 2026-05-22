@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+.env
+.env.local
+.env.generated
+coverage
+.turbo
+cache
+out
+broadcast
+apps/contracts/cache
+apps/contracts/out
+apps/contracts/lib
+apps/telegram-bot/.venv

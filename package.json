@@ -1,0 +1,31 @@
+{
+  "name": "frx-shield",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI-powered autonomous transaction firewall for MetaMask Smart Accounts",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,sol}\"",
+    "deploy:infra": "bash scripts/deploy-infra.sh",
+    "deploy:sepolia": "bash scripts/deploy-sepolia.sh",
+    "dev:telegram": "pnpm --filter @frx-shield/telegram-bot run dev",
+    "bootstrap:telegram": "pnpm --filter @frx-shield/telegram-bot run bootstrap",
+    "contracts:deploy": "cd apps/contracts && forge script script/Deploy.s.sol --rpc-url ${RPC_HTTP_URL:-https://ethereum-sepolia-rpc.publicnode.com} --broadcast --slow",
+    "contracts:test": "cd apps/contracts && forge test -vv"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "prettier": "^3.4.2",
+    "prettier-plugin-solidity": "^1.4.1",
+    "tsx": "^4.19.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  }
+}
